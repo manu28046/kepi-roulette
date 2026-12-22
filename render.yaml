@@ -1,0 +1,13 @@
+# Serveur de jeu sur Render (offre gratuite). Render lit ce fichier via « New > Blueprint ».
+services:
+  - type: web
+    name: kepi-roulette
+    runtime: node
+    plan: free
+    region: frankfurt
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
