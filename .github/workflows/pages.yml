@@ -4,9 +4,7 @@ on:
     branches: [main]
   workflow_dispatch:
 permissions:
-  contents: read
-  pages: write
-  id-token: write
+  contents: write
 concurrency:
   group: pages
   cancel-in-progress: true
@@ -20,21 +18,16 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
-      - name: Vérifier l'adresse du serveur
-        env: { SERVER_URL: "${{ vars.SERVER_URL }}" }
+      - name: Adresse du serveur renseignée ?
+        id: url
         run: |
-          if [ -z "$SERVER_URL" ]; then
-            echo "::error::Ajoute la variable SERVER_URL (Settings > Secrets and variables > Actions > Variables), par exemple https://kepi-roulette.onrender.com"
-            exit 1
-          fi
-      - run: npm run build
-        env: { VITE_SERVER_URL: "${{ vars.SERVER_URL }}" }
-      - uses: actions/upload-pages-artifact@v3
-        with: { path: client/dist }
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    environment: { name: github-pages, url: "${{ steps.d.outputs.page_url }}" }
-    steps:
-      - id: d
-        uses: actions/deploy-pages@v4
+          if grep -Eq '^VITE_SERVER_URL=https?://' client/.env.production; then echo "ok=true" >> "$GITHUB_OUTPUT"
+          else echo "::notice::Renseigne VITE_SERVER_URL dans client/.env.production pour publier sur GitHub Pages."; fi
+      - if: steps.url.outputs.ok == 'true'
+        run: npm run build
+      # Publie le jeu sur la branche gh-pages, servie par GitHub Pages.
+      - if: steps.url.outputs.ok == 'true'
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: client/dist

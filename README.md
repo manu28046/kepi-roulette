@@ -22,11 +22,11 @@ GitHub Pages ne peut héberger que des pages statiques. Le serveur de jeu tourne
 Crée un dépôt vide et **public** (GitHub Pages est payant sur un dépôt privé), puis :
 
 ```bash
-git remote add origin https://github.com/TON-PSEUDO/kepi-roulette.git
+git remote add origin https://github.com/manu28046/kepi-roulette.git
 git push -u origin main
 ```
 
-Le premier déploiement automatique échouera : c'est normal, il manque l'adresse du serveur.
+Tant que l'adresse du serveur n'est pas renseignée, le workflow lance seulement les tests.
 
 ### 2. Lancer le serveur sur Render
 
@@ -36,15 +36,13 @@ Le premier déploiement automatique échouera : c'est normal, il manque l'adress
 
 Cette adresse permet déjà de jouer : le serveur sert aussi le jeu. L'étape 3 ajoute la version GitHub Pages.
 
-### 3. Activer GitHub Pages
+### 3. Publier sur GitHub Pages
 
-Dans ton dépôt GitHub :
+1. Mets l'adresse Render dans `client/.env.production` (`VITE_SERVER_URL=https://...`) et pousse.
+2. Le workflow teste le code, puis publie le jeu sur la branche `gh-pages`.
+3. Si la page n'apparaît pas, va dans **Settings > Pages** et choisis la branche `gh-pages`.
 
-1. **Settings > Pages > Source** : choisis **GitHub Actions**.
-2. **Settings > Secrets and variables > Actions > Variables** : crée `SERVER_URL` avec l'adresse Render.
-3. **Actions > Tests et mise en ligne > Run workflow**.
-
-Le jeu est alors sur `https://TON-PSEUDO.github.io/kepi-roulette/`. Chaque `git push` relance les tests et met tout à jour.
+Le jeu est alors sur `https://manu28046.github.io/kepi-roulette/`. Chaque `git push` relance les tests et met tout à jour.
 
 ### À savoir sur l'offre gratuite de Render
 
